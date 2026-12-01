@@ -200,6 +200,6 @@ gestión centralizada de secretos, respaldos, retención y permisos.
 
 ## Autores
 
-Roy Solier, Junior Palomino, Victor Moran y Nayeli Girón.
+Roy Solier, Miguel Hans Paiva Sánchez, Junior Palomino, Victor Moran y Nayeli Girón.
 
 Proyecto académico no oficial; no representa resultados publicados por el INEI.
