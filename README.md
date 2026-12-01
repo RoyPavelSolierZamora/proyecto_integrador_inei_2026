@@ -8,7 +8,8 @@ CSV EPEN → motor estadístico R2 → umbral τ → Qwen local R3 → revisión
 ```
 
 El repositorio no contiene información real del INEI. Los registros incluidos están marcados
-como **sintéticos** y el servicio R2 incluido es solamente un simulador contractual.
+como **sintéticos**. Incluye un simulador contractual y adaptadores para distintos motores R2;
+los archivos del modelo BETO y sus datos de entrenamiento se distribuyen por separado.
 
 ## Instalación recomendada en Windows
 
@@ -50,6 +51,7 @@ La guía detallada, las credenciales y la solución de problemas están en
 | `motores/r2/simulador/` | Simulador léxico temporal del contrato R2; no es un modelo ML |
 | `motores/r2/baseline/` | Baseline TF-IDF con casos históricos y API compatible; requiere calibración real |
 | `motores/r2/avanzado/` | R2 vectorizado, calibración temporal, caché local y antecedentes históricos |
+| `motores/r2/beto/` | Adaptador del modelo BETO V2 para el contrato R2 |
 | `backend/seeds/` | Base pequeña y archivos exclusivamente sintéticos |
 | `motores/r3/` | API mínima de Qwen/Ollama, contrato y catálogo CIIU |
 | `colab/` | Qwen GPU temporal y evaluación BETO temporal sin fuga |
@@ -62,8 +64,8 @@ La instalación vacía carga seis casos sintéticos para comprobar login, Qwen, 
 historial y métricas. Para probar la carga original por lotes utiliza
 `public/plantilla_base_original.csv` desde **Bases de datos**.
 
-`motores/r2/simulador/servicio_r2.py` solo permite desarrollar y verificar el contrato mientras
-el equipo R2 prepara el modelo estadístico real. Para sustituirlo se configura `R2_BASE_URL`; no
+`motores/r2/simulador/servicio_r2.py` permite desarrollar y verificar el contrato sin el modelo.
+Para conectar otro servicio se configura `R2_BASE_URL`; no
 es necesario modificar React, PostgreSQL ni Qwen si se respeta el contrato documentado en
 [`docs/INTEGRACION_R2_DASHBOARD.md`](docs/INTEGRACION_R2_DASHBOARD.md).
 
@@ -72,10 +74,9 @@ etiquetados. Combina TF-IDF por clase, vecinos históricos, n-gramas de caracter
 fonética de bajo peso y controles de calidad para abreviaturas, errores y texto insuficiente.
 Su confianza está limitada a 0,69 hasta calibrarla con un trimestre posterior independiente, por
 lo que inicialmente genera candidatos para Qwen o revisión humana y no cierres automáticos. Puede
-seleccionarse localmente con `R2_MODE=baseline` y `R2_TRAINING_CSV` en `.env`; el simulador continúa
-siendo el valor predeterminado.
+seleccionarse localmente con `R2_MODE=baseline` y `R2_TRAINING_CSV` en `.env`.
 
-`motores/r2/avanzado/` es la versión estadística recomendada cuando existe un histórico anual.
+`motores/r2/avanzado/` es una alternativa estadística cuando existe un histórico anual.
 La versión 0.5 usa P309/P308/P308A, n-gramas de palabras y caracteres, LinearSVC y calibración
 isotónica sobre el último periodo cronológico. Entrenada hasta noviembre de 2025 y calibrada con
 diciembre de 2025 obtuvo 91,4 % Top-1 y 96,6 % Top-3 sobre enero-agosto de 2026. Con `tau=0,95`
@@ -153,8 +154,11 @@ Cuando Colab muestre la URL y el token, ejecuta `conectar-colab.bat`: valida la 
 la configuración local sin tener que abrir `.env`. Para volver a ejecutar la IA en la laptop usa
 `usar-ia-local.bat`.
 
-El prototipo BETO del equipo se evalúa con `colab/R2_BETO_EPEN_Evaluacion_Temporal.ipynb`. La
-comparación obligatoria está en [`docs/EVALUACION_R2_BETO.md`](docs/EVALUACION_R2_BETO.md).
+BETO V2 puede usarse como motor R2 cuando se dispone de los archivos del modelo. Sus campos,
+configuración, política de cierre y límites se describen en
+[`docs/BETO_EXPERIMENTAL.md`](docs/BETO_EXPERIMENTAL.md). Para evaluarlo temporalmente se
+incluye `colab/R2_BETO_EPEN_Evaluacion_Temporal.ipynb`; consulta también
+[`docs/EVALUACION_R2_BETO.md`](docs/EVALUACION_R2_BETO.md).
 
 ## Estado actual
 
